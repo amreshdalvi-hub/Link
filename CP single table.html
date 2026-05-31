@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Public CP Directory</title>
+    <style>
+        /* Base & Responsive Layout */
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #333;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Strict Security: Prevent casual text highlighting */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Fluid Container: Expanded max-width for widescreen tabular layout */
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #0f172a;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 26px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Mobile Optimization: Sticky Search Bar Header with Relative Positioning */
+        .search-container {
+            position: sticky;
+            top: 0;
+            background: #ffffff;
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+            z-index: 10;
+        }
+
+        /* Input Wrapper for positioning the reset button inside the text box */
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 40px; /* Make space for the reset button on the right side */
+            font-size: 15px; /* Prevents iOS Safari auto-zoom on focus */
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none; /* Removes default iOS shadow styling */
+            background: #fdfdfd;
+        }
+
+        .search-box:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        /* Reset Clear Button Styling inside Input Box */
+        .search-reset-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #e2e8f0;
+            color: #64748b;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            outline: none;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .search-reset-btn:hover {
+            background: #cbd5e1;
+            color: #1e293b;
+        }
+
+        /* PROGRESS CONTAINER & PERCENTAGE STYLING */
+        .progress-wrapper {
+            margin-top: 12px;
+            margin-bottom: 10px;
+            transition: opacity 0.4s ease-out;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            height: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #2563eb; /* Modern Blue Loader Track */
+            border-radius: 4px;
+            transition: width 0.3s ease-out;
+        }
+
+        /* Real-Time Search Count Badge Component */
+        .counter-badge {
+            font-size: 12px;
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: inline-block;
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        /* Sleek Master Tabular Report Layout */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto; /* Handles responsiveness on smaller Viewports safely */
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .directory-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .directory-table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .directory-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: middle;
+        }
+
+        .directory-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .directory-table tbody tr:hover td {
+            background-color: #f8fafc; /* Dynamic subtle track hover state */
+        }
+
+        /* Explicit alignment tweaks for clean aesthetics */
+        .col-code { font-weight: 600; color: #0f172a; white-space: nowrap; }
+        .col-rera { font-family: monospace; font-size: 13px; color: #475569; }
+        .col-contact { white-space: nowrap; text-align: center; }
+
+        /* EXACT WORD HIGHLIGHT STYLING */
+        .match-highlight {
+            background-color: #ffedd5; /* Soft warm orange background */
+            color: #c2410c;            /* Crisp contrast orange text */
+            padding: 1px 3px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .status-msg {
+            text-align: center;
+            color: #64748b;
+            padding: 40px 20px;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        /* --- MOBILE MEDIA QUERY RESPONSIVENESS (Card view fallback for small viewports) --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            .container {
+                padding: 16px;
+                border-radius: 8px;
+            }
+            h2 {
+                font-size: 20px;
+                margin-bottom: 16px;
+            }
+            
+            /* Break standard table rendering into clean stacked rows on mobile layouts */
+            .table-responsive {
+                border: none;
+            }
+            .directory-table, .directory-table thead, .directory-table tbody, .directory-table th, .directory-table td, .directory-table tr {
+                display: block;
+            }
+            .directory-table thead {
+                display: none; /* Hide standard headers on screens below breakpoint */
+            }
+            .directory-table tr {
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                margin-bottom: 12px;
+                padding: 6px 0;
+            }
+            .directory-table td {
+                border: none;
+                padding: 6px 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                text-align: right;
+            }
+            .directory-table td::before {
+                content: attr(data-label);
+                float: left;
+                font-size: 10px;
+                text-transform: uppercase;
+                font-weight: 700;
+                color: #64748b;
+                text-align: left;
+                padding-right: 10px;
+                margin-top: 2px;
+            }
+            .col-contact { text-align: right !important; }
+        }
+
+        /* Strict Security: Completely blank out content if user prints */
+        @media print {
+            body { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Channel Partner Directory</h2>
+    
+    <div class="search-container">
+        <div class="search-wrapper">
+            <input type="text" id="searchBar" class="search-box" placeholder="Connecting to database..." autocomplete="off" disabled>
+            <!-- Integrated Search Reset Button Element -->
+            <button type="button" id="resetBtn" class="search-reset-btn" style="display: none;" title="Clear Search">&times;</button>
+        </div>
+        
+        <!-- Progress Bar and Percentage Tracker Wrapper -->
+        <div id="progressWrapper" class="progress-wrapper">
+            <span id="progressText" class="progress-text">Loading database... 0%</span>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Count Indicator Element -->
+    <div id="counterBadge" class="counter-badge" style="display: none;">Total records: 0</div>
+    
+    <div class="table-responsive" id="tableContainer" style="display: none;">
+        <table class="directory-table">
+            <thead>
+                <tr>
+                    <th style="width: 11%;">CP Code 8 digit</th>
+                    <th style="width: 22%;">CP Firm Name</th>
+                    <th style="width: 28%;">Name on RERA Certificate</th>
+                    <th style="width: 15%;">RERA No</th>
+                    <th style="width: 12%; text-align: center;">Contact last 4 digit</th>
+                    <th style="width: 12%; text-align: center;">Contact 2</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Javascript maps dynamic rows right here -->
+            </tbody>
+        </table>
+    </div>
+    
+    <div id="statusMsg" class="status-msg">Connecting to database...</div>
+</div>
+
+<script>
+    // --- LIVE GOOGLE DEPLOYMENT WEB APP URL INTEGRATED FROM SHEET ---
+    const API_URL = "https://script.google.com/a/macros/palladian.in/s/AKfycbzZec3t_fTBQY9-pjMvwmFmlRgKkc7MO4mkgIaOtF1FC-HdUFziT2WdOG-kR9V0GsALMw/exec";
+
+    let brokers = [];
+    const searchBar = document.getElementById('searchBar');
+    const resetBtn = document.getElementById('resetBtn');
+    const tableContainer = document.getElementById('tableContainer');
+    const tableBody = document.getElementById('tableBody');
+    const statusMsg = document.getElementById('statusMsg');
+    const counterBadge = document.getElementById('counterBadge');
+    const progressWrapper = document.getElementById('progressWrapper');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    // Helper to update the visual bar and percentage text simultaneously
+    function updateProgress(percentage, textLabel) {
+        progressBar.style.width = percentage + "%";
+        progressText.innerText = `${textLabel}... ${percentage}%`;
+    }
+
+    // Fetch live data directly from Google Sheet with precise step tracking
+    async function importSheetData() {
+        try {
+            updateProgress(20, "Connecting to server");
+            
+            const response = await fetch(API_URL);
+            updateProgress(60, "Downloading records");
+            
+            if (!response.ok) throw new Error("Network response error");
+            brokers = await response.json();
+            
+            updateProgress(100, "Database ready");
+            
+            setTimeout(() => {
+                // Fade out the entire loading element wrapper smoothly
+                progressWrapper.style.opacity = "0";
+                setTimeout(() => { progressWrapper.style.display = "none"; }, 400);
+
+                // Enable search inputs
+                searchBar.disabled = false;
+                searchBar.placeholder = "Search by Code, RERA No, Name, Firm, or Contact...";
+                displayBrokers(brokers, []);
+            }, 400);
+
+        } catch (error) {
+            console.error(error);
+            progressBar.style.backgroundColor = "#ef4444"; // Error status red trace line
+            progressText.innerText = "Failed to connect to database.";
+            progressText.style.color = "#ef4444";
+            statusMsg.innerText = "Error loading directory data. Please refresh.";
+        }
+    }
+
+    // Helper engine to highlight only the specific query words inside text strings
+    function highlightText(text, words) {
+        if (!text) return '—';
+        let safeText = String(text);
+        if (!words || words.length === 0 || words[0] === "") return safeText;
+
+        words.forEach(word => {
+            if (word.trim() !== "") {
+                const cleanWord = word.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                const regex = new RegExp(`(${cleanWord})`, 'gi');
+                safeText = safeText.replace(regex, '<span class="match-highlight">$1</span>');
+            }
+        });
+        return safeText;
+    }
+
+    // Engine to render data into multi-column compact report rows & update counter badge
+    function displayBrokers(filteredData, queryWords) {
+        tableBody.innerHTML = "";
+        
+        // Show counter badge and update textual value dynamically
+        counterBadge.style.display = "inline-block";
+        if (queryWords.length > 0) {
+            counterBadge.innerText = `Found ${filteredData.length} match${filteredData.length === 1 ? '' : 'es'}`;
+            counterBadge.style.background = "#fff7ed";
+            counterBadge.style.color = "#ea580c";
+            counterBadge.style.borderColor = "#ffedd5";
+        } else {
+            counterBadge.innerText = `Total records: ${filteredData.length}`;
+            counterBadge.style.background = "#f1f5f9";
+            counterBadge.style.color = "#475569";
+            counterBadge.style.borderColor = "#e2e8f0";
+        }
+        
+        if (filteredData.length === 0) {
+            tableContainer.style.display = "none";
+            statusMsg.style.display = "block";
+            statusMsg.innerText = "No matching records found";
+            return;
+        }
+
+        statusMsg.style.display = "none";
+        tableContainer.style.display = "block";
+
+        filteredData.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="col-code" data-label="CP Code">${highlightText(item.cpCode, queryWords)}</td>
+                <td data-label="CP Firm Name">${highlightText(item.firmName, queryWords)}</td>
+                <td data-label="Name on RERA Certificate">${highlightText(item.reraName, queryWords)}</td>
+                <td class="col-rera" data-label="RERA No">${highlightText(item.reraNo, queryWords)}</td>
+                <td class="col-contact" data-label="Contact">${highlightText(item.contactDetails, queryWords)}</td>
+                <td class="col-contact" data-label="Contact 2">${highlightText(item.contact2Details, queryWords)}</td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    }
+
+    // Interactive Multi-Word Smart Search Engine
+    searchBar.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        
+        if (query === "") {
+            resetBtn.style.display = "none";
+            displayBrokers(brokers, []);
+            return;
+        }
+
+        // Display the reset cross button when text exists
+        resetBtn.style.display = "flex";
+
+        const queryWords = query.split(/\s+/);
+
+        const filtered = brokers.filter(item => {
+            const combinedRecordText = `
+                ${item.cpCode || ''} 
+                ${item.reraNo || ''} 
+                ${item.reraName || ''} 
+                ${item.firmName || ''}
+                ${item.contactDetails || ''}
+                ${item.contact2Details || ''}
+            `.toLowerCase();
+
+            return queryWords.every(word => combinedRecordText.includes(word));
+        });
+        
+        displayBrokers(filtered, queryWords);
+    });
+
+    // Reset Button Event Listener Action
+    resetBtn.addEventListener('click', () => {
+        searchBar.value = "";
+        resetBtn.style.display = "none";
+        displayBrokers(brokers, []);
+        searchBar.focus(); // Keep focus inside box for immediate convenient next typing
+    });
+
+    // Run data import immediately on page load
+    importSheetData();
+
+    // --- ANTI-EXTRACTION SECURITY CONTROLS ---
+
+    // 1. Disable Right-Click Context Menu
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    // 2. Block Keyboard Shortcuts for Copying, Saving, Printing, and DevTools
+    document.addEventListener('keydown', event => {
+        if (event.ctrlKey && (['c', 'p', 's', 'u'].includes(event.key.toLowerCase()))) {
+            event.preventDefault();
+            return false;
+        }
+        if (event.metaKey && (['c', 'p', 's'].includes(event.key.toLowerCase()))) {
+            event.preventDefault();
+            return false;
+        }
+        if (event.key === 'F12') {
+            event.preventDefault();
+            return false;
+        }
+    });
+</script>
+
+</body>
+</html>
